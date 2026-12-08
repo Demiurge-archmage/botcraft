@@ -1,0 +1,50 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}BotCraft — конструктор Telegram-ботов{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+<header class="header">
+    <div class="container header__inner">
+        <a class="logo" href="{% url 'bots:home' %}">BotCraft</a>
+        <nav class="nav">
+            {% if user.is_authenticated %}
+                <a class="btn btn--ghost" href="{% url 'bots:dashboard' %}">Мои боты</a>
+                <a class="btn btn--ghost" href="{% url 'payments:plans' %}">Тарифы</a>
+                <a class="btn btn--ghost" href="{% url 'accounts:profile' %}">Профиль</a>
+                <form class="nav__logout" action="{% url 'accounts:logout' %}" method="post">
+                    {% csrf_token %}
+                    <button class="btn btn--ghost" type="submit">Выйти</button>
+                </form>
+            {% else %}
+                <a class="btn btn--ghost" href="{% url 'payments:plans' %}">Тарифы</a>
+                <a class="btn btn--ghost" href="{% url 'accounts:login' %}">Войти</a>
+                <a class="btn btn--primary" href="{% url 'accounts:register' %}">Регистрация</a>
+            {% endif %}
+        </nav>
+    </div>
+</header>
+
+<main class="container">
+    {% if messages %}
+        <div class="messages">
+            {% for message in messages %}
+                <div class="message message--{{ message.tags }}">{{ message }}</div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    {% block content %}{% endblock %}
+</main>
+
+<footer class="footer">
+    <div class="container">BotCraft — конструктор Telegram-ботов. Сделано для портфолио.</div>
+</footer>
+
+<script src="{% static 'js/app.js' %}"></script>
+</body>
+</html>

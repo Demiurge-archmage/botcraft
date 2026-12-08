@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block title %}Тарифы — BotCraft{% endblock %}
+
+{% block content %}
+<h1>Тарифы</h1>
+<p class="muted">На бесплатном тарифе функционал ограничен: мало ботов и мало блоков. Платные тарифы снимают ограничения.</p>
+
+<div class="cards cards--three">
+    {% for plan in plans %}
+        <div class="card card--plan">
+            <h3>{{ plan.name }}</h3>
+            <div class="card__price">{{ plan.price }} ₽ <span>/ месяц</span></div>
+            <ul>
+                <li>Ботов: {{ plan.max_bots }}</li>
+                <li>Блоков на бота: {% if plan.max_blocks %}{{ plan.max_blocks }}{% else %}без лимита{% endif %}</li>
+            </ul>
+            {% if user.is_authenticated %}
+                <form method="post" action="{% url 'payments:checkout' plan.slug %}">
+                    {% csrf_token %}
+                    <button class="btn btn--primary btn--block" type="submit">
+                        {% if plan.price == 0 %}Подключить{% else %}Оплатить{% endif %}
+                    </button>
+                </form>
+            {% else %}
+                <a class="btn btn--primary btn--block" href="{% url 'accounts:register' %}">Зарегистрироваться</a>
+            {% endif %}
+        </div>
+    {% empty %}
+        <p>Тарифы скоро появятся.</p>
+    {% endfor %}
+</div>
+{% endblock %}

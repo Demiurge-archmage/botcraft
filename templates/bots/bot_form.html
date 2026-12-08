@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }} — BotCraft{% endblock %}
+
+{% block content %}
+<div class="page-head"><h1>{{ title }}</h1></div>
+
+<div class="form-wrap">
+    <form method="post" class="form">
+        {% csrf_token %}
+        {% for field in form %}
+            <div class="form__row">
+                <label class="form__label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% for error in field.errors %}
+                    <div class="form__error">{{ error }}</div>
+                {% endfor %}
+            </div>
+        {% endfor %}
+        <div class="form__actions">
+            <button class="btn btn--primary" type="submit">Сохранить</button>
+            <a class="btn btn--secondary" href="{% url 'bots:dashboard' %}">Отмена</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

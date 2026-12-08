@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block title %}Мои боты — BotCraft{% endblock %}
+
+{% block content %}
+<div class="page-head">
+    <h1>Мои боты</h1>
+    <a class="btn btn--primary" href="{% url 'bots:bot_create' %}">Новый бот</a>
+</div>
+
+{% if bots %}
+    <div class="cards">
+        {% for bot in bots %}
+            <div class="card">
+                <div class="card__head">
+                    <h3><a href="{% url 'bots:bot_detail' bot.pk %}">{{ bot.name }}</a></h3>
+                    <span class="badge badge--{{ bot.status }}">{{ bot.get_status_display }}</span>
+                </div>
+                <p class="muted">Блоков: {{ bot.blocks.count }} · Создан {{ bot.created_at|date:"d.m.Y" }}</p>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="empty">
+        <p>У вас пока нет ботов.</p>
+        <a class="btn btn--primary" href="{% url 'bots:bot_create' %}">Создать первого бота</a>
+    </div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% block title %}BotCraft — конструктор Telegram-ботов{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <h1>Соберите своего Telegram-бота без кода</h1>
+    <p>Добавляйте команды и ответы в визуальном конструкторе, запускайте бота за минуту.</p>
+    <div class="hero__actions">
+        <a class="btn btn--primary" href="{% url 'accounts:register' %}">Создать бота</a>
+        <a class="btn btn--secondary" href="{% url 'payments:plans' %}">Смотреть тарифы</a>
+    </div>
+</section>
+
+<section class="section">
+    <h2>Как это работает</h2>
+    <div class="cards cards--three">
+        <div class="card">
+            <h3>1. Подключите токен</h3>
+            <p>Получите токен у @BotFather и вставьте его в конструктор.</p>
+        </div>
+        <div class="card">
+            <h3>2. Добавьте блоки</h3>
+            <p>Каждый блок — команда или ключевое слово и ответ бота на него.</p>
+        </div>
+        <div class="card">
+            <h3>3. Запустите</h3>
+            <p>Бот отвечает пользователям автоматически. Управляйте им из личного кабинета.</p>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <h2>Тарифы</h2>
+    <div class="cards cards--three">
+        {% for plan in plans %}
+            <div class="card card--plan">
+                <h3>{{ plan.name }}</h3>
+                <div class="card__price">{{ plan.price }} ₽ <span>/ месяц</span></div>
+                <ul>
+                    <li>Ботов: {{ plan.max_bots }}</li>
+                    <li>Блоков на бота: {% if plan.max_blocks %}{{ plan.max_blocks }}{% else %}без лимита{% endif %}</li>
+                </ul>
+                <a class="btn btn--primary btn--block" href="{% url 'accounts:register' %}">Начать</a>
+            </div>
+        {% empty %}
+            <p>Тарифы скоро появятся.</p>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

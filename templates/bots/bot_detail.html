@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+{% block title %}{{ bot.name }} — BotCraft{% endblock %}
+
+{% block content %}
+<div class="page-head">
+    <h1>{{ bot.name }}</h1>
+    <div class="page-head__actions">
+        <form action="{% url 'bots:bot_toggle' bot.pk %}" method="post" class="inline">
+            {% csrf_token %}
+            <button class="btn {% if bot.status == 'active' %}btn--danger{% else %}btn--primary{% endif %}" type="submit">
+                {% if bot.status == 'active' %}Остановить{% else %}Запустить{% endif %}
+            </button>
+        </form>
+        <a class="btn btn--secondary" href="{% url 'bots:bot_export' bot.pk %}">Экспорт JSON</a>
+        <a class="btn btn--secondary" href="{% url 'bots:bot_update' bot.pk %}">Настройки</a>
+        <form action="{% url 'bots:bot_delete' bot.pk %}" method="post" class="inline"
+              data-confirm="Удалить бота «{{ bot.name }}»? Это действие необратимо.">
+            {% csrf_token %}
+            <button class="btn btn--danger" type="submit">Удалить</button>
+        </form>
+    </div>
+</div>
+
+<p>
+    <span class="badge badge--{{ bot.status }}">{{ bot.get_status_display }}</span>
+    {% if bot.welcome_text %}<span class="muted">{{ bot.welcome_text|truncatewords:12 }}</span>{% endif %}
+</p>
+
+<h2>Блоки ответов ({{ bot.blocks.count }})</h2>
+
+{% if bot.blocks %}
+    <div class="cards">
+        {% for block in bot.blocks.all %}
+            <div class="card">
+                <div class="card__head">
+                    <h3><code>{{ block.trigger }}</code>
+                        <span class="badge">{{ block.get_trigger_type_display }}</span>
+                    </h3>
+                    <form action="{% url 'bots:block_delete' block.pk %}" method="post" class="inline"
+                          data-confirm="Удалить блок «{{ block.trigger }}»?">
+                        {% csrf_token %}
+                        <button class="btn btn--danger btn--sm" type="submit">Удалить</button>
+                    </form>
+                </div>
+                <p>{{ block.reply_text|linebreaksbr }}</p>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <p class="muted">Блоков пока нет — добавьте первый ниже.</p>
+{% endif %}
+
+<h2>Добавить блок</h2>
+<div class="form-wrap">
+    <form method="post" action="{% url 'bots:block_add' bot.pk %}" class="form">
+        {% csrf_token %}
+        {% for field in block_form %}
+            <div class="form__row">
+                <label class="form__label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% for error in field.errors %}
+                    <div class="form__error">{{ error }}</div>
+                {% endfor %}
+            </div>
+        {% endfor %}
+        <div class="form__actions">
+            <button class="btn btn--primary" type="submit">Добавить блок</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

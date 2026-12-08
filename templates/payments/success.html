@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block title %}Оплата прошла — BotCraft{% endblock %}
+
+{% block content %}
+<div class="form-wrap form-wrap--narrow">
+    <div class="card card--center">
+        <h1>Спасибо!</h1>
+        {% if subscription %}
+            <p>Тариф «{{ subscription.plan.name }}» подключён. Лимиты сняты.</p>
+        {% else %}
+            <p>Тариф подключён.</p>
+        {% endif %}
+        <div class="form__actions form__actions--center">
+            <a class="btn btn--primary" href="{% url 'bots:dashboard' %}">К моим ботам</a>
+            <a class="btn btn--secondary" href="{% url 'bots:home' %}">На главную</a>
+        </div>
+    </div>
+</div>
+{% endblock %}
