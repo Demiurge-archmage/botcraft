@@ -6,7 +6,11 @@
     <h1>Соберите своего Telegram-бота без кода</h1>
     <p>Добавляйте команды и ответы в визуальном конструкторе, запускайте бота за минуту.</p>
     <div class="hero__actions">
-        <a class="btn btn--primary" href="{% url 'accounts:register' %}">Создать бота</a>
+        {% if user.is_authenticated %}
+            <a class="btn btn--primary" href="{% url 'bots:bot_create' %}">Создать бота</a>
+        {% else %}
+            <a class="btn btn--primary" href="{% url 'accounts:register' %}">Создать бота</a>
+        {% endif %}
         <a class="btn btn--secondary" href="{% url 'payments:plans' %}">Смотреть тарифы</a>
     </div>
 </section>
@@ -41,7 +45,16 @@
                     <li>Блоков на бота: {% if plan.max_blocks %}{{ plan.max_blocks }}{% else %}без лимита{% endif %}</li>
                     <li>{% if plan.allows_broadcasts %}Рассылки подписчикам{% else %}<s>Рассылки</s>{% endif %}</li>
                 </ul>
-                <a class="btn btn--primary btn--block" href="{% url 'accounts:register' %}">Начать</a>
+                {% if user.is_authenticated %}
+                    <form method="post" action="{% url 'payments:checkout' plan.slug %}">
+                        {% csrf_token %}
+                        <button class="btn btn--primary btn--block" type="submit">
+                            {% if plan.price == 0 %}Подключить{% else %}Оплатить{% endif %}
+                        </button>
+                    </form>
+                {% else %}
+                    <a class="btn btn--primary btn--block" href="{% url 'accounts:register' %}">Начать</a>
+                {% endif %}
             </div>
         {% empty %}
             <p>Тарифы скоро появятся.</p>

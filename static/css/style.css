@@ -106,7 +106,7 @@ main.container { min-height: calc(100vh - 160px); padding-top: 24px; padding-bot
 .form__error { font-size: .85rem; color: var(--danger); }
 
 input[type="text"], input[type="password"], input[type="email"],
-input[type="number"], select, textarea {
+input[type="number"], input[type="url"], input[type="tel"], select, textarea {
     width: 100%;
     padding: 11px 14px;
     border-radius: var(--radius);
