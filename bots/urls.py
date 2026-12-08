@@ -15,4 +15,7 @@ urlpatterns = [
     path("blocks/<int:pk>/delete/", views.block_delete, name="block_delete"),
     path("bots/<int:pk>/toggle/", views.bot_toggle, name="bot_toggle"),
     path("bots/<int:pk>/export/", views.bot_export, name="bot_export"),
+    path("bots/<int:pk>/broadcasts/", views.broadcast_list, name="broadcast_list"),
+    path("blocks/<int:pk>/buttons/add/", views.button_add, name="button_add"),
+    path("buttons/<int:pk>/delete/", views.button_delete, name="button_delete"),
 ]

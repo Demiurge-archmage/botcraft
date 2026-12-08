@@ -39,6 +39,7 @@
                 <ul>
                     <li>Ботов: {{ plan.max_bots }}</li>
                     <li>Блоков на бота: {% if plan.max_blocks %}{{ plan.max_blocks }}{% else %}без лимита{% endif %}</li>
+                    <li>{% if plan.allows_broadcasts %}Рассылки подписчикам{% else %}<s>Рассылки</s>{% endif %}</li>
                 </ul>
                 <a class="btn btn--primary btn--block" href="{% url 'accounts:register' %}">Начать</a>
             </div>

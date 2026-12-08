@@ -4,9 +4,9 @@ from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
-from payments.limits import can_create_bot, current_plan
-from .forms import BlockForm, BotForm
-from .models import Bot, BotBlock
+from payments.limits import can_broadcast, can_create_bot, current_plan
+from .forms import BlockForm, BotForm, BroadcastForm, ButtonForm
+from .models import BlockButton, Bot, BotBlock, Broadcast
 
 
 def home(request):
@@ -51,7 +51,12 @@ def bot_detail(request, pk):
     return render(
         request,
         "bots/bot_detail.html",
-        {"bot": bot, "block_form": BlockForm()},
+        {
+            "bot": bot,
+            "block_form": BlockForm(),
+            "button_form": ButtonForm(bot=bot),
+            "subscribers_count": bot.subscribers.count(),
+        },
     )
 
 
@@ -143,7 +148,13 @@ def bot_export(request, pk):
                 "trigger": block.trigger,
                 "trigger_type": block.trigger_type,
                 "reply_text": block.reply_text,
+                "photo_url": block.photo_url,
+                "delay_seconds": block.delay_seconds,
                 "order": block.order,
+                "buttons": [
+                    {"label": b.label, "url": b.url, "order": b.order}
+                    for b in block.buttons.all()
+                ],
             }
             for block in bot.blocks.all()
         ],
@@ -151,3 +162,70 @@ def bot_export(request, pk):
     response = JsonResponse(data, json_dumps_params={"ensure_ascii": False, "indent": 2})
     response["Content-Disposition"] = f'attachment; filename="bot-{bot.pk}.json"'
     return response
+
+
+@login_required
+@require_POST
+def button_add(request, pk):
+    """Добавляет inline-кнопку к блоку."""
+    block = get_object_or_404(BotBlock, pk=pk, bot__owner=request.user)
+    form = ButtonForm(request.POST, bot=block.bot)
+    if form.is_valid():
+        button = form.save(commit=False)
+        button.block = block
+        button.save()
+        messages.success(request, f"Кнопка «{button.label}» добавлена к блоку «{block.trigger}».")
+    else:
+        for error in form.non_field_errors():
+            messages.error(request, error)
+        for field, errors in form.errors.items():
+            if field != "__all__":
+                for error in errors:
+                    messages.error(request, f"{field}: {error}")
+    return redirect("bots:bot_detail", pk=block.bot_id)
+
+
+@login_required
+@require_POST
+def button_delete(request, pk):
+    button = get_object_or_404(BlockButton, pk=pk, block__bot__owner=request.user)
+    bot_pk = button.block.bot_id
+    button.delete()
+    messages.success(request, "Кнопка удалена.")
+    return redirect("bots:bot_detail", pk=bot_pk)
+
+
+@login_required
+def broadcast_list(request, pk):
+    bot = get_object_or_404(Bot, pk=pk, owner=request.user)
+    allowed, plan = can_broadcast(request.user)
+    if request.method == "POST":
+        if not allowed:
+            messages.warning(
+                request,
+                f"Рассылки недоступны на тарифе «{plan.name}». Обновите тариф.",
+            )
+            return redirect("payments:plans")
+        form = BroadcastForm(request.POST)
+        if form.is_valid():
+            broadcast = form.save(commit=False)
+            broadcast.bot = bot
+            broadcast.save()
+            messages.success(
+                request,
+                "Рассылка поставлена в очередь. Рантайм отправит её подписчикам.",
+            )
+            return redirect("bots:broadcast_list", pk=bot.pk)
+    else:
+        form = BroadcastForm()
+    return render(
+        request,
+        "bots/broadcast_list.html",
+        {
+            "bot": bot,
+            "form": form,
+            "broadcasts": bot.broadcasts.all(),
+            "allowed": allowed,
+            "subscribers_count": bot.subscribers.count(),
+        },
+    )

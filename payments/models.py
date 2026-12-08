@@ -13,6 +13,7 @@ class Plan(models.Model):
     price = models.DecimalField("Цена, ₽", max_digits=10, decimal_places=2, default=0)
     max_bots = models.PositiveIntegerField("Лимит ботов", default=1)
     max_blocks = models.PositiveIntegerField("Лимит блоков на бота", default=3)
+    allows_broadcasts = models.BooleanField("Рассылки", default=False)
     is_active = models.BooleanField("Доступен для покупки", default=True)
 
     class Meta:

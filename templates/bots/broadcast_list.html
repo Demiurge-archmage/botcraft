@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% block title %}Рассылки — {{ bot.name }} — BotCraft{% endblock %}
+
+{% block content %}
+<div class="page-head">
+    <h1>Рассылки — {{ bot.name }}</h1>
+    <a class="btn btn--secondary" href="{% url 'bots:bot_detail' bot.pk %}">К боту</a>
+</div>
+
+<p class="muted">Подписчиков: {{ subscribers_count }}. Рассылка уходит всем, кто хоть раз писал боту.</p>
+
+{% if not allowed %}
+    <div class="message message--warning">
+        Рассылки доступны на платных тарифах.
+        <a href="{% url 'payments:plans' %}">Посмотреть тарифы</a>
+    </div>
+{% endif %}
+
+{% if broadcasts %}
+    <table class="table">
+        <thead>
+            <tr><th>Текст</th><th>Статус</th><th>Доставлено</th><th>Ошибок</th><th>Создана</th></tr>
+        </thead>
+        <tbody>
+            {% for b in broadcasts %}
+                <tr>
+                    <td>{{ b.text|truncatewords:8 }}</td>
+                    <td><span class="badge badge--{{ b.status }}">{{ b.get_status_display }}</span></td>
+                    <td>{{ b.sent_count }}</td>
+                    <td>{{ b.failed_count }}</td>
+                    <td>{{ b.created_at|date:"d.m.Y H:i" }}</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% else %}
+    <p class="muted">Рассылок пока не было.</p>
+{% endif %}
+
+<h2>Новая рассылка</h2>
+<div class="form-wrap">
+    <form method="post" class="form">
+        {% csrf_token %}
+        {% for field in form %}
+            <div class="form__row">
+                <label class="form__label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                <div class="form__hint">Переменные: {first_name}, {username}</div>
+                {% for error in field.errors %}
+                    <div class="form__error">{{ error }}</div>
+                {% endfor %}
+            </div>
+        {% endfor %}
+        <div class="form__actions">
+            <button class="btn btn--primary" type="submit" {% if not allowed %}disabled{% endif %}>
+                Отправить всем подписчикам
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}

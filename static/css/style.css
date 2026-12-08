@@ -209,3 +209,19 @@ code {
     border-radius: 6px;
     font-size: .9rem;
 }
+
+/* Кнопки блоков и рассылки */
+.block-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin: 10px 0;
+}
+.add-button { margin-top: 10px; }
+.add-button summary { cursor: pointer; font-size: .9rem; }
+.form--compact { margin-top: 10px; gap: 10px; }
+.badge--pending, .badge--sending { background: rgba(240, 180, 90, .15); color: var(--warning); }
+.badge--done { background: rgba(46, 204, 143, .15); color: var(--success); }
+.badge--failed { background: rgba(227, 93, 106, .15); color: var(--danger); }
+.btn[disabled] { opacity: .5; cursor: not-allowed; }

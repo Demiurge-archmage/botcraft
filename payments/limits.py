@@ -25,3 +25,11 @@ def can_create_bot(user):
     if plan is None:
         return False, None
     return user.bots.count() < plan.max_bots, plan
+
+
+def can_broadcast(user):
+    """(доступны ли рассылки, тариф). Рассылки — платная функция."""
+    plan = current_plan(user)
+    if plan is None:
+        return False, None
+    return plan.allows_broadcasts, plan

@@ -13,6 +13,8 @@
             <ul>
                 <li>Ботов: {{ plan.max_bots }}</li>
                 <li>Блоков на бота: {% if plan.max_blocks %}{{ plan.max_blocks }}{% else %}без лимита{% endif %}</li>
+                <li>Кнопки и сценарии</li>
+                <li>{% if plan.allows_broadcasts %}Рассылки подписчикам{% else %}<s>Рассылки</s>{% endif %}</li>
             </ul>
             {% if user.is_authenticated %}
                 <form method="post" action="{% url 'payments:checkout' plan.slug %}">

@@ -11,6 +11,7 @@
                 {% if bot.status == 'active' %}Остановить{% else %}Запустить{% endif %}
             </button>
         </form>
+        <a class="btn btn--secondary" href="{% url 'bots:broadcast_list' bot.pk %}">Рассылки</a>
         <a class="btn btn--secondary" href="{% url 'bots:bot_export' bot.pk %}">Экспорт JSON</a>
         <a class="btn btn--secondary" href="{% url 'bots:bot_update' bot.pk %}">Настройки</a>
         <form action="{% url 'bots:bot_delete' bot.pk %}" method="post" class="inline"
@@ -23,6 +24,7 @@
 
 <p>
     <span class="badge badge--{{ bot.status }}">{{ bot.get_status_display }}</span>
+    <span class="badge">Подписчиков: {{ subscribers_count }}</span>
     {% if bot.welcome_text %}<span class="muted">{{ bot.welcome_text|truncatewords:12 }}</span>{% endif %}
 </p>
 
@@ -43,6 +45,53 @@
                     </form>
                 </div>
                 <p>{{ block.reply_text|linebreaksbr }}</p>
+                {% if block.photo_url %}<p class="muted">📷 {{ block.photo_url|truncatechars:48 }}</p>{% endif %}
+                {% if block.delay_seconds %}<p class="muted">⏱ Задержка: {{ block.delay_seconds }} сек</p>{% endif %}
+
+                {% if block.buttons %}
+                    <div class="block-buttons">
+                        {% for button in block.buttons.all %}
+                            <span class="badge">
+                                {{ button.label }}
+                                {% if button.url %}↗{% else %}→ {{ button.next_block.trigger }}{% endif %}
+                            </span>
+                            <form action="{% url 'bots:button_delete' button.pk %}" method="post" class="inline">
+                                {% csrf_token %}
+                                <button class="btn btn--danger btn--sm" type="submit" title="Удалить кнопку">×</button>
+                            </form>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+
+                <details class="add-button">
+                    <summary class="muted">Добавить кнопку</summary>
+                    <form method="post" action="{% url 'bots:button_add' block.pk %}" class="form form--compact">
+                        {% csrf_token %}
+                        <div class="form__row">
+                            <label class="form__label" for="btn-label-{{ block.pk }}">Текст кнопки</label>
+                            <input type="text" name="label" id="btn-label-{{ block.pk }}" required>
+                        </div>
+                        <div class="form__row">
+                            <label class="form__label" for="btn-url-{{ block.pk }}">Ссылка (внешняя)</label>
+                            <input type="url" name="url" id="btn-url-{{ block.pk }}">
+                        </div>
+                        <div class="form__row">
+                            <label class="form__label" for="btn-next-{{ block.pk }}">Или следующий блок</label>
+                            <select name="next_block" id="btn-next-{{ block.pk }}">
+                                <option value="">— не выбрано —</option>
+                                {% for b in bot.blocks.all %}
+                                    {% if b.pk != block.pk %}
+                                        <option value="{{ b.pk }}">{{ b.trigger }}</option>
+                                    {% endif %}
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <input type="hidden" name="order" value="0">
+                        <div class="form__actions">
+                            <button class="btn btn--secondary btn--sm" type="submit">Добавить кнопку</button>
+                        </div>
+                    </form>
+                </details>
             </div>
         {% endfor %}
     </div>
@@ -58,6 +107,7 @@
             <div class="form__row">
                 <label class="form__label" for="{{ field.id_for_label }}">{{ field.label }}</label>
                 {{ field }}
+                {% if field.help_text %}<div class="form__hint">{{ field.help_text }}</div>{% endif %}
                 {% for error in field.errors %}
                     <div class="form__error">{{ error }}</div>
                 {% endfor %}
